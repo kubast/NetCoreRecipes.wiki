@@ -28,7 +28,7 @@
 ## How to add description from XML markup to Swagger UI.
 ### Issue: I put summary section to my action method. I want to see this on the Swagger UI page
 
-1.Call `IncludeXmlComments   `extension method of  SwaggerGenOptions during swagger configuration.
+1. Call `IncludeXmlComments   `extension method of  SwaggerGenOptions during swagger configuration.
 ```csharp
        app.UseSwaggerUI(c =>
             { //other configuration
@@ -37,10 +37,53 @@
              c.IncludeXmlComments(xmlPath);
 ```  
 Put the name of the .xml file which will be automatically generated.
+
 2. Enable GenerateDocumentationFile in csproj file.
 
 ```xml
      <PropertyGroup>
      <GenerateDocumentationFile>true</GenerateDocumentationFile>
      </<PropertyGroup>
+```
+## How to add status codes produced by API to swagger UI.
+### Issue: I call API from Swagger UI and want to know which response status code and data type it should return
+1. Add ProducesResponseType
+```c#        
+        [ProducesResponseType(404)]
+        [ProducesResponseType(201)]
+        [ProducesResponseType(500)]
+        [HttpPost]
+        public void Post([FromBody] string value)
+        {
+           ...
+        }
+```
+2. Put Type of returned data for particular status code e.g:
+```C#
+ [ProducesResponseType(typeof(CarResponse), 200)]
+```
+3. Use DefaultApiConvention which aggregates all ResponseTypes for particular method e.g:
+```c#
+// PUT api/book/5
+        [ApiConventionMethod(typeof(DefaultApiConventions),nameof(DefaultApiConventions.Put))]
+```
+4. Create own CustomApiConvention
+Create static class defined static empty method with appropriate attributes
+```c#
+      public static class CustomApiConvention
+      {
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status208AlreadyReported)]
+        [ProducesResponseType(StatusCodes.Status508LoopDetected)]
+        [ApiConventionNameMatch(ApiConventionNameMatchBehavior.Prefix)]
+        public static void MySpecialConvention([ApiConventionNameMatch(ApiConventionNameMatchBehavior.Suffix)]int id)
+        {
+        }
+```
+Use ApiConventionMethod for particular action method passing type of our custom convention and name of the method.
+
+```c#
+     [ApiConventionMethod(typeof(CustomApiConvention), "MySpecialConvention")]
+     [HttpGet("{id}")]
+     public ActionResult<ResponseModel> Get(int id)
 ```
