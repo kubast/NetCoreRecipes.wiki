@@ -87,3 +87,29 @@ Use ApiConventionMethod for particular action method passing type of our custom 
      [HttpGet("{id}")]
      public ActionResult<ResponseModel> Get(int id)
 ```
+
+## How to add additional inputs and description on Swagger UI page
+### Issue: I want to add additional input field (for example for Bearer token) when using Swagger UI.
+Solve: It can be achieved by using `IOperationFilter` interface from Swagger package.
+1. Create class implementing `IOperationFilter`
+2. implement:
+```c#
+void Apply(Operation operation, OperationFilterContext context)
+```
+3. Use  `operation.Parameters.Add` to create and add new parameter. e.g:
+```c#
+ operation.Parameters.Add(
+                new BodyParameter
+                {
+                    Description = "Bearer token",
+                    @In = "Header",
+                    Name = "Authorization",
+                    Required = false,
+                    Schema = new Schema { Type = "string" }
+                });
+```
+4. Use operation.Summary and operation.ExternalDocs to extend the description:
+
+```c#
+    operation.Summary = "My example summary";
+    operation.ExternalDocs = new ExternalDocs { Description = "Tokens", Url = "https://swagger.io/docs/specification/authentication" };
