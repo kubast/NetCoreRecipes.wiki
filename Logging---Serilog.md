@@ -27,5 +27,16 @@ In above example we used .WriteTo.Console to forward the logging to console. Thi
         }
 ```
 4. Use one of the ILogger methods to log the message
+```c#
  _logger.Information("message....")
  _logger.Warning("warning message...")
+```
+### Issue: I want to control what kind of logs are written to output.
+Serilog provides LogEventLevel enum which can be used to set which logs can be recorded.
+1. Use restrictedToMinimumLevel parameter in .Console (or other depends on installed and used sink)
+2. Set the minimum level
+```c#
+ Log.Logger = new LoggerConfiguration()
+                .WriteTo.Console(Serilog.Events.LogEventLevel.Warning)
+                .CreateLogger();
+```
