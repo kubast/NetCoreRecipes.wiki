@@ -58,4 +58,12 @@ var speed = Configuration["Parameters:Speed"];
 
    services.Configure<Parameters>(Configuration.GetSection("Parameters"));
 ```
-
+9. Retrieve configuration using IOptions directly in ConfigureServices (Startup.cs) method
+  Create a new IserviceScope to and then try to resolve the service IOptions<T>
+```c#
+     using (var scope = services.BuildServiceProvider().CreateScope())
+     {
+      var configs= scope.ServiceProvider.GetService<IOptions<Parameters>>();
+      //....
+     }
+```
