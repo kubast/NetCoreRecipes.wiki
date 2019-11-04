@@ -69,3 +69,29 @@ Register IOptions<T> and initialize with configuration values where T is our poc
       //....
      }
 ```
+10. Is possible to use (register) separate configuration sets in one application.
+Add additional settings in appsetting.json:
+```json
+"Parameters": {
+    "Speed": 20,
+    "Name": "f1-22"
+  },
+
+"SpecialParameters": {
+    "Speed": 200,
+    "Name": "x1-PO"
+    
+  }
+```
+Use overloaded method `Services.Configure<T>(string name, IConfiguration config)` passing the name of configuration
+```c# 
+services.Configure<Parameters>("specialconfigs",Configuration.GetSection("SpecialParameters"));
+```
+Use IOptionsSnapshot<T> instead IOptions<T> to inject values to service/controller
+Execute Get method giving the name of configuration provided in the last step.
+```c#
+     public CarController(IOptionsSnapshot<Parameters> parameters)
+     {
+         _parameters = parameters.Get("specialconfigs");
+     //...
+```
