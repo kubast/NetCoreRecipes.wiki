@@ -149,3 +149,23 @@ var outputTemplate = "[{Timestamp:HH:mm:ss} --> {Level:u3}] {Message:lj}  {AppIn
 .WriteTo.Console(LogEventLevel.Verbose, outputTemplate)
 
 ```
+### Issue: I want to add my custom enricger as in previous tips but want to configure it in appsetting
+1. Use  `.ReadFrom.Configuration(Configuration)` (see one of the above recipes) 
+2. Add the serilog configuration  to json confoguration file (see one of the above recipes)
+3. Extend serilog section as follow:
+ ```c#
+"Serilog": {
+    "Using": [ "Serilog.Sinks.Console", "Serilog.Enrichers.Environment", "Serilog.Sinks.RollingFile", "SerilogDemo" ],
+```
+This inform serilog which sink and enrichers need to be loaded. Add also your assembly name
+4.Extend serolog cobnfiguration section by adding enrichers table
+  ```json
+"Enrich": [ "WithAppInfo" ],
+```
+5. Extend Console (or other Sink) section to use custom output template
+```json
+ "Name": "Console",
+        "Args": {
+          "outputTemplate": "{Timestamp:HH:mm:ss} {Level:u3}]{MachineName} {Message:lj} Added by enricher -> {AppInfo}{NewLine}{Exception}"
+        }
+```
