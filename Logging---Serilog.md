@@ -90,3 +90,18 @@ private static readonly IConfigurationRoot Configuration = new ConfigurationBuil
          .ReadFrom.Configuration(Configuration)
          .CreateLogger();
 ```
+### Issue: I want to have additional information in logs. For example machine name etc.
+Solve: Use LoggerConfiguration.Enrich property to get LoggerEnrichmentConfiguration and one of its extension available in 
+       from nuget or write own custom enricher.
+1. Add Serilog.Enrichers.Environment from nuget 
+2. Use Enricher in serilog configuration
+```c#
+            Log.Logger = new LoggerConfiguration()
+                .WriteTo.Console()
+                .Enrich.WithMachineName() //from nuGet
+```
+3. Add parameter using string interpolation to the message template. Look into particular enrichment description to find out what fields are available.
+
+```c#
+  Log.Information("Start Application {MachineName}"); 
+```
