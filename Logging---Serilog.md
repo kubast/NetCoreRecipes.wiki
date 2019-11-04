@@ -26,3 +26,6 @@ In above example we used .WriteTo.Console to forward the logging to console. Thi
             _logger = logger;
         }
 ```
+4. Use one of the ILogger methods to log the message
+ _logger.Information("message....")
+ _logger.Warning("warning message...")
