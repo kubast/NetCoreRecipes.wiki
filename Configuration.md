@@ -36,21 +36,23 @@ var speed = Configuration["Parameters:Speed"];
   section.Bind(bindValue);
  };
 ```
-6. Register poco class initialized by confoguration values and inject into services by IOptions:
+6. Use IOptions to easily  inject configuration in other places
+Register IOptions<T> and initialize with configuration values where T is our poco describing the configurations
 ```c#
   services.Configure<Parameters>(Configuration.GetSection("Parameters"));
 ```
+  Inject IOptions<T> into controller or any other place where we want to use out configuration values.
 ```c#
-        private readonly Parameters _parameters;
+     private readonly Parameters _parameters;
 
-        public ValuesController(IOptions<Parameters> parameters)
-        { 
-            _parameters = parameters.Value;
-        }
+    public ValuesController(IOptions<Parameters> parameters)
+    { 
+       _parameters = parameters.Value;
+    }
   ```
 7. Initialize particular properties separately:
-```c@
-   services.AddOptions<Parameters>().Configure(o => o.Speed = 2);
+```c#
+    services.AddOptions<Parameters>().Configure(o => o.Speed = 2);
 ```
 8. Use postConfgure<T> to overwrite the values:
 ```c#
