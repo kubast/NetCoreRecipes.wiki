@@ -40,3 +40,13 @@ Serilog provides LogEventLevel enum which can be used to set which logs can be r
                 .WriteTo.Console(Serilog.Events.LogEventLevel.Warning)
                 .CreateLogger();
 ```
+### Issue: I want to store logs also in file.
+1. Install dedicated sink: Serilog.Sinks.RollingFile
+2. Use .WriteTo.RollingFile giving the path to the file
+```c#
+ .WriteTo.RollingFile("logdDir\\log.txt")
+```
+3. Set restrictedToMinimumLevel if necessary or other parameters e.g: outputTemplate
+```c#
+.WriteTo.RollingFile("logdd\\log.txt", LogEventLevel.Error)
+```
