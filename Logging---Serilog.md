@@ -169,3 +169,19 @@ This inform serilog which sink and enrichers need to be loaded. Add also your as
           "outputTemplate": "{Timestamp:HH:mm:ss} {Level:u3}]{MachineName} {Message:lj} Added by enricher -> {AppInfo}{NewLine}{Exception}"
         }
 ```
+
+### Is it possible to integrate Serilog with Elastic (ELK) Stack - Elastic Search and Kibana
+Answer: Yes
+1. Install nuget package Serilog.Sinks.ElasticSearch
+2. Modify Serilog Configuration to use elk sink
+`   .WriteTo.Elasticsearch(`
+3. Provide ElasticsearchOptions with your url to elastic search instance and optionally other parameters like LogEventLevel
+```c#
+    .WriteTo.Elasticsearch(new ElasticsearchSinkOptions(new Uri("http://localhost:9200"))
+                {
+                    AutoRegisterTemplate = true,
+                    MinimumLogEventLevel = LogEventLevel.Error,
+                })
+```
+4. Add some logging inside your application and check if the appropriate index has been created
+_logger.Error("Move to ElasticSearch logstash");
