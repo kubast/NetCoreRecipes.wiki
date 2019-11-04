@@ -105,3 +105,40 @@ Solve: Use LoggerConfiguration.Enrich property to get LoggerEnrichmentConfigurat
 ```c#
   Log.Information("Start Application {MachineName}"); 
 ```
+### Issue: I want to have additional information in logs but Enrichers from nuget are not sufficient
+Solve: Write custom enrichers
+1. Create class implementing ILogEventEnricher
+```c#
+ public class MyCustomLogEnricher : ILogEventEnricher
+    {
+        public void Enrich(LogEvent logEvent, ILogEventPropertyFactory propertyFactory)
+        {
+```
+2. Create property with the name and value. for example:
+```c#
+var prop = propertyFactory.CreateProperty("AppInfo", Assembly.GetExecutingAssembly().GetName().Name
+```
+3. Use LogEvent.AddPropertyIfAbsent( 'createdPropery') in void Enrich method 
+```c#
+ logEvent.AddPropertyIfAbsent(prop);
+```
+4.Use :
+```c#
+   .Enrich.With<MyCustomLogEnricher> or
+```
+5. Use nicer approach writing dedicated extension method of LoggerEnrichmentConfiguration
+```c#
+public static LoggerConfiguration WithMyCustomEnricher(this LoggerEnrichmentConfiguration enrich)
+        {
+            if (enrich == null)
+            {
+                throw new ArgumentNullException(nameof(enrich));
+            }
+
+            return enrich.With<MyCustomLogEnricher>();
+        }
+```
+```c#
+   .Enrich.WithMyCustomEnricher()
+```
+
