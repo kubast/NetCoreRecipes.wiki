@@ -149,7 +149,8 @@ var outputTemplate = "[{Timestamp:HH:mm:ss} --> {Level:u3}] {Message:lj}  {AppIn
 .WriteTo.Console(LogEventLevel.Verbose, outputTemplate)
 
 ```
-### Issue: I want to add my custom enricger as in previous tips but want to configure it in appsetting
+### Issue: I want to add my custom enricher as in previous tips but want to configure it in appsetting
+[See source](https://github.com/stogad/NetCoreRecipes/commit/312b62f1b61b801a055adaac7a2cacc52abd6df1)
 1. Use  `.ReadFrom.Configuration(Configuration)` (see one of the above recipes) 
 2. Add the serilog configuration  to json confoguration file (see one of the above recipes)
 3. Extend serilog section as follow:
