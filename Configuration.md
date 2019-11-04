@@ -17,7 +17,10 @@ public Startup(IConfiguration configuration)
 4. Read values using indexers
 ```c#
 var url = Configuration["DescriptionUrl"];
+```
+Use colon to get the child configs:
+```c#
 var speed = Configuration["Parameters:Speed"];
 ```
-Use ':' to get the child configs
+
 
