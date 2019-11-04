@@ -22,5 +22,19 @@ Use colon to get the child configs:
 ```c#
 var speed = Configuration["Parameters:Speed"];
 ```
+5. Get values using IConfiguration methods: Bind,Get,GetValue:
+```c#
+ var speed = Configuration.GetValue<int>("Parameters:Speed");
+
+ var section = Configuration.GetSection("Parameters");
+ if (section.Exists())
+ {
+  //get value
+  var getValue = section.GetValue(typeof(int), "Speed");
+  //bind value
+  var bindValue = new Parameters();
+  section.Bind(bindValue);
+ };
+```
 
 
