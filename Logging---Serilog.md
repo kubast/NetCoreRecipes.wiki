@@ -142,3 +142,10 @@ public static LoggerConfiguration WithMyCustomEnricher(this LoggerEnrichmentConf
    .Enrich.WithMyCustomEnricher()
 ```
 
+6. Now an enricher is added but we must indicate where  and how the new parameter will be logged. So the template need to be provided into sink method. (appInfo is the name of parameter we added in previous steps)
+```c#
+var outputTemplate = "[{Timestamp:HH:mm:ss} --> {Level:u3}] {Message:lj}  {AppInfo}{NewLine}{Exception}";
+...
+.WriteTo.Console(LogEventLevel.Verbose, outputTemplate)
+
+```
