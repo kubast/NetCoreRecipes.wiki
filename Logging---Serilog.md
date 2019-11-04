@@ -50,3 +50,43 @@ Serilog provides LogEventLevel enum which can be used to set which logs can be r
 ```c#
 .WriteTo.RollingFile("logdd\\log.txt", LogEventLevel.Error)
 ```
+### Issue: I want configure serilog in appsetting.json
+1. Add the following section in appsetting:
+```json
+  "Serilog": {
+    "MinimumLevel": {
+      "Default": "Debug",
+      "Override": {
+        "System": "Information"
+      }
+    },
+    "WriteTo": [
+      {
+        "Name": "Console"
+      },
+      {
+        "Name": "RollingFile",
+        "Args": {
+          "pathFormat": "Logs\\log.txt"
+        }
+      }
+    ]
+  }
+```
+2. Install Serilog.AspNetCore package
+3. Create IConfigurationRoot instance in Program class
+```c#
+private static readonly IConfigurationRoot Configuration = new ConfigurationBuilder()
+            .SetBasePath(Path.GetDirectoryName(typeof(Program).Assembly.Location))
+            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+            .AddJsonFile($"appsettings.{Env}.json", optional: true)
+            .AddEnvironmentVariables()
+            .Build();
+```
+2. Use ReadFrom.Configuration(Configuration)
+```c#
+  Log.Logger = new LoggerConfiguration()
+       //.WriteTo.Console()   <-- Not needed - This is now set in json file
+         .ReadFrom.Configuration(Configuration)
+         .CreateLogger();
+```
